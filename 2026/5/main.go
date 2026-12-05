@@ -41,7 +41,6 @@ func main() {
 
 	fmt.Println(do(buttons, 3))
 	fmt.Println(do(buttons, 0))
-
 }
 
 func do(buttons []Button, max int) int {
@@ -60,7 +59,7 @@ func push(value int, buttons []Button, depth int, seen map[int]struct{}, max int
 		return
 	}
 
-	if _, ok := seen[value]; ok {
+	if _, ok := seen[value]; max == 0 && ok {
 		return
 	}
 
@@ -68,7 +67,8 @@ func push(value int, buttons []Button, depth int, seen map[int]struct{}, max int
 
 	for _, b := range buttons {
 		x := b.Press(value)
-		if x > 9999 {
+
+		if max == 0 && x > 9999 {
 			x = value
 		}
 
@@ -147,13 +147,34 @@ func (r Replace) String() string {
 type Oct struct{}
 
 func (o Oct) Press(value int) int {
-	s := fmt.Sprintf("%o", value)
-	next, err := strconv.Atoi(s)
-	if err != nil {
-		panic(err)
+	next := 0
+	for value >= 8 {
+		d, v := largestMultipleOct(value)
+		next += d
+		value -= v
 	}
 
+	next += value
+
 	return next
+}
+
+func largestMultipleOct(v int) (int, int) {
+	multiple := 1
+	dec := 1
+	for ; multiple*8 <= v; multiple *= 8 {
+		dec *= 10
+	}
+
+	// fmt.Println(v, multiple)
+
+	n := 0
+	i := 0
+	for ; n+multiple <= v; n += multiple {
+		i += dec
+	}
+
+	return i, n
 }
 
 func (o Oct) String() string {
